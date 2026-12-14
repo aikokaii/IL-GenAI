@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notula — Peringkas rapat</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="/static/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="M9.3 9a2.75 2.75 0 0 1 5.4.7c0 2-2.7 2-2.7 4m0 3h.01"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="note" viewBox="0 0 24 24"><path d="M13 4H5a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2h13a2 2 0 0 0 2-2v-8M10 11l8-8a2.12 2.12 0 0 1 3 3l-8 8-4 1zM16 5l3 3"/></symbol>
+    <symbol id="report" viewBox="0 0 24 24"><path d="M14 2.5H6A2 2 0 0 0 4 4.5v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-11zM14 3v6h6M8 13h8m-8 4h5"/></symbol>
+    <symbol id="sample" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="2" width="6" height="5" rx="1" fill="var(--button-bg)"/><path d="M9 12h6m-6 4h4"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M11 5c-1 6-2.5 7.7-8.5 8.5C8.5 14.4 10 16 11 22c1-6 2.5-7.6 8.5-8.5C13.5 12.7 12 11 11 5ZM19 2v6m-3-3h6M4 4v3M2.5 5.5h3"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8c0 1.1.9 2 2 2"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4.5v2"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="M12 11v5m0-9v.1"/></symbol>
+  </svg>
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="/" aria-label="Beranda Notula"><img src="/static/logo.svg" alt="" width="36" height="36">Notula</a>
+      <button id="guide"><svg><use href="#help"/></svg>Cara pakai</button>
+      <a class="docs" href="/docs" target="_blank" rel="noopener"><span>Dokumentasi </span>API<svg><use href="#arrow"/></svg></a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Ringkas catatan rapat</h1>
+      <p>Ubah catatan rapat menjadi ringkasan, keputusan, dan daftar tugas yang jelas.</p>
+    </div>
+    <div class="workspace">
+      <form class="card editor" id="editor">
+        <div class="bar">
+          <h2><svg><use href="#note"/></svg>Catatan rapat</h2>
+          <button type="button" class="example" id="example"><svg><use href="#sample"/></svg>Pakai contoh</button>
+          <button type="button" id="clear" hidden><svg><use href="#close"/></svg>Hapus</button>
+        </div>
+        <div class="field">
+          <textarea id="notes" aria-label="Catatan rapat" maxlength="8000" placeholder="Tempel atau ketik catatan rapat di sini…" spellcheck="false" required></textarea>
+          <div class="counter"><span id="count">0</span> / 8.000</div>
+        </div>
+        <div class="options">
+          <div><strong>Versi prompt</strong><button type="button" id="explain" aria-label="Tentang versi prompt"><svg><use href="#info"/></svg></button>
+            <p id="description">Instruksi lengkap dan terstruktur</p>
+          </div>
+          <div class="switch" role="radiogroup" aria-label="Versi prompt">
+            <label><input type="radio" name="prompt" value="A"><span>A</span></label>
+            <label><input type="radio" name="prompt" value="B"><span>B</span></label>
+            <label><input type="radio" name="prompt" value="C" checked><span>C</span></label>
+          </div>
+        </div>
+        <button class="primary" id="submit" type="submit">
+          <svg><use href="#spark"/></svg><span>Buat ringkasan</span>
+        </button>
+        <p id="error" role="alert" hidden></p>
+      </form>
+      <section class="card outcome" aria-labelledby="result-title" id="outcome">
+        <div class="bar">
+          <h2 id="result-title"><svg><use href="#report"/></svg>Hasil ringkasan</h2>
+          <div id="actions" hidden>
+            <button id="copy-result" aria-label="Salin hasil" title="Salin hasil"><svg><use href="#copy"/></svg></button>
+            <button id="download-result" aria-label="Unduh hasil" title="Unduh hasil"><svg><use href="#download"/></svg></button>
+          </div>
+        </div>
+        <div class="empty" id="empty">
+          <img src="/static/folder.svg" width="232" height="172" alt="">
+          <h3>Belum ada ringkasan</h3>
+          <p>Hasil rangkuman akan muncul di sini setelah kamu mengirim catatan rapat.</p>
+        </div>
+        <div class="empty" id="pending" hidden role="status">
+          <span class="spinner"></span>
+          <h3>Merangkum rapat…</h3><p>Gemini sedang membaca catatanmu.</p>
+        </div>
+        <div id="result" hidden>
+          <div class="tabs">
+            <button id="pretty" aria-pressed="true">Ringkasan</button>
+            <button id="raw" aria-pressed="false">JSON</button>
+            <span id="version"></span>
+          </div>
+          <article id="summary"></article>
+          <pre id="json" hidden></pre>
+        </div>
+        <div class="sr" role="status" id="status"></div>
+      </section>
+    </div>
+    <footer>
+      <div><svg class="gemini" viewBox="0 0 24 24" aria-hidden="true">
+        <defs><linearGradient id="g" x1=".2" y1="0" x2=".78" y2="1">
+          <stop stop-color="#f55044"/><stop offset=".28" stop-color="#ef80ba"/><stop offset=".56" stop-color="#7b71f6"/><stop offset="1" stop-color="#279aff"/>
+        </linearGradient></defs><path fill="url(#g)" stroke="none" d="M12 0C13 7 17 11 24 12 17 13 13 17 12 24 11 17 7 13 0 12 7 11 11 7 12 0Z"/>
+      </svg>Didukung oleh <b>Gemini</b></div>
+      <div><svg><use href="#lock"/></svg>Notula tidak menyimpan catatan rapatmu.</div>
+    </footer>
+  </main>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="bar">
+      <h2 id="dialog-title">Cara pakai Notula</h2>
+      <button id="close-guide" aria-label="Tutup"><svg><use href="#close"/></svg></button>
+    </div>
+    <ol>
+      <li>Tempel catatan rapat atau klik <b>Pakai contoh</b>.</li>
+      <li>Pilih satu versi prompt. Gunakan catatan yang sama untuk membandingkan ketiganya.</li>
+    </ol>
+    <dl>
+      <dt>A</dt><dd>Permintaan singkat untuk merangkum.</dd>
+      <dt>B</dt><dd>Menetapkan peran notulis, tugas, dan pembaca.</dd>
+      <dt>C</dt><dd>Menambahkan aturan untuk koreksi, usulan, dan tenggat. Cocok untuk penggunaan sehari-hari.</dd>
+    </dl>
+    <ol start="3"><li>Klik <b>Buat ringkasan</b> atau tekan <kbd>Ctrl + Enter</kbd>. Periksa nama dan tenggat sebelum menyalin atau mengunduh hasil.</li></ol>
+    <p>Setiap permintaan mengirim catatan ke Google Gemini dan memakai kuota API. Hapus informasi sensitif sebelum mengirim.</p>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>
