@@ -1,19 +1,25 @@
 # GenAI Application — Notula
 
-Notula mengubah catatan rapat berbahasa Indonesia menjadi ringkasan, keputusan, tugas, dan pertanyaan terbuka. Pengguna bisa membandingkan tiga versi prompt pada catatan yang sama serta menyalin atau mengunduh hasil sebagai teks dan JSON.
+Setelah rapat, siapa yang harus mengerjakan apa? Kapan deadline-nya? Notula membantu tim menjawab dua pertanyaan itu. Dengan bantuan Gemini, aplikasi ini merangkum catatan rapat dan memisahkan keputusan, tugas, serta hal yang masih perlu dibahas.
+
+Kamu bisa mencoba tiga versi prompt dengan catatan yang sama, membandingkan hasilnya, lalu menyalin atau mengunduh ringkasan dalam format teks atau JSON.
 
 ## Project Information
 
-| Bagian | Keterangan |
+| Tentang project | Detail |
 | --- | --- |
 | Nama project | Notula |
 | Use case | Meeting Notes Analyzer |
-| Pengguna | Tim proyek dan anggota yang berhalangan hadir saat rapat |
-| Contoh kebutuhan | Membedakan usulan dari keputusan dan mengetahui siapa yang perlu bertindak sebelum tenggat |
+| Target pengguna | Tim yang ingin mengecek hasil rapat, termasuk anggota yang tidak sempat hadir |
+| Contoh penggunaan | Cek siapa yang bertanggung jawab atas setiap tugas, kapan deadline-nya, dan usulan mana yang belum disetujui |
 
-## Menjalankan aplikasi
+## Cara menjalankan Notula
 
-Gunakan Python 3.11 atau lebih baru. Pengujian proyek ini memakai Python 3.15.2 di Windows. Jalankan perintah berikut dari folder proyek di PowerShell untuk instalasi pertama.
+### 1. Setup project
+
+Pakai Python 3.11 atau versi yang lebih baru. Project ini sudah dites di Windows dengan Python 3.15.2.
+
+Buka PowerShell di folder project. Kalau baru pertama kali menjalankan Notula, buat virtual environment dan install semua dependency dengan perintah ini.
 
 ```powershell
 python -m venv .venv
@@ -21,34 +27,51 @@ python -m venv .venv
 if (!(Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
 ```
 
-Isi `GEMINI_API_KEY` di `.env` dengan kunci dari [Google AI Studio](https://aistudio.google.com/apikey). Variabel `GEMINI_MODEL` bersifat opsional dan nilai bawaannya `gemini-3.1-flash-lite`. Simpan `.env` sejajar dengan `main.py`. Git mengabaikan berkas ini. Jangan menyalin kunci ke kode, tangkapan layar, atau laporan.
+Perintah terakhir membuat file `.env` dari `.env.example` kalau file `.env` belum ada. Kalau file itu sudah ada, isinya tidak akan ditimpa.
 
-Jalankan server dengan perintah berikut. Jika virtual environment beserta dependensi sudah tersedia, langsung mulai dari langkah ini.
+### 2. Masukkan API key
+
+Buka file `.env` yang satu folder dengan `main.py`.
+
+- Isi `GEMINI_API_KEY` dengan API key dari [Google AI Studio](https://aistudio.google.com/apikey).
+- Isi `GEMINI_MODEL` kalau kamu ingin pakai model lain. Secara default, Notula pakai `gemini-3.1-flash-lite`.
+
+File `.env` sudah masuk `.gitignore`. Jangan cantumkan API key di source code, README, atau screenshot.
+
+### 3. Jalankan server
+
+Kalau virtual environment, dependency, dan API key sudah siap, kamu bisa langsung mulai dari sini.
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
-1. Buka [Notula](http://127.0.0.1:8000/), lalu pilih **Pakai contoh** atau ketik catatan rapat.
-2. Pilih **C** dan tekan **Buat ringkasan** atau **Ctrl + Enter**. Bandingkan nama, tugas, dan tenggat dengan catatan.
-3. Pilih **A** atau **B** dan buat ringkasan lagi untuk membandingkan hasil. Pindah kembali ke versi sebelumnya untuk melihat hasil terakhir tanpa memanggil Gemini lagi. Mengedit teks akan menghapus hasil perbandingan di halaman itu.
-4. Buka **JSON** untuk melihat respons API. Tombol salin dan unduh menggunakan format yang sedang ditampilkan.
-5. Gunakan **Ctrl + C** di terminal yang menjalankan Uvicorn untuk menghentikan server. Mulai ulang setelah mengubah `.env`.
+Buka [Notula](http://127.0.0.1:8000/) di browser. Untuk menghentikan server, tekan **Ctrl + C** di terminal. Kalau kamu mengubah isi `.env`, restart server supaya perubahan terbaca.
 
-Di macOS atau Linux, gunakan `python3 -m venv .venv`, salin `.env.example` jika perlu, dan ganti `.\.venv\Scripts\python.exe` dengan `.venv/bin/python` pada perintah di atas.
+Di macOS atau Linux, buat virtual environment dengan `python3 -m venv .venv` dan salin `.env.example` ke `.env` kalau belum ada. Ganti `.\.venv\Scripts\python.exe` dengan `.venv/bin/python` saat menjalankan perintah Python di README ini.
 
-**Privasi dan kuota.** Setiap analisis mengirim catatan ke Google Gemini. Hapus data sensitif sebelum mengirim. Aplikasi web tidak menulis catatan rapat ke basis data atau berkas. Hasil hanya disimpan dalam memori halaman selama sesi aktif. Gunakan server ini secara lokal karena endpoint tidak memerlukan login.
+### 4. Coba ringkas satu rapat
+
+1. Klik **Pakai contoh** atau tempel catatan rapatmu sendiri.
+2. Pilih prompt **C**, lalu klik **Buat ringkasan** atau tekan **Ctrl + Enter**.
+3. Cocokkan nama, tugas, dan deadline di hasil ringkasan dengan catatan asli.
+4. Untuk membandingkan hasilnya, pilih **A** atau **B** dan klik **Buat ringkasan** lagi. Kamu bisa kembali ke versi sebelumnya tanpa mengirim request baru. Kalau teks catatan diubah, hasil perbandingan sebelumnya akan hilang.
+5. Buka tab **JSON** untuk melihat response API. Tombol salin dan unduh mengikuti format yang sedang kamu lihat.
+
+> Setiap klik **Buat ringkasan** mengirim catatan ke Google Gemini dan memakai kuota API. Hapus informasi sensitif sebelum mengirim. Notula hanya menyimpan hasil sementara di browser. Server aplikasi tidak menyimpan catatan ke file atau database. Jalankan aplikasi secara lokal karena endpoint-nya bisa diakses tanpa login.
 
 ## Tech Stack
 
-| Teknologi | Peran |
+| Teknologi | Dipakai untuk |
 | --- | --- |
-| Python, FastAPI, Uvicorn | Menjalankan server HTTP dan endpoint analisis |
-| Pydantic | Memvalidasi input, menyusun JSON Schema, dan memeriksa respons |
-| Google Gen AI SDK, Gemini | Memproses catatan menggunakan instruksi sistem yang dipilih |
-| python-dotenv | Membaca konfigurasi dari `.env` di sisi server |
-| HTML, CSS, JavaScript | Antarmuka tanpa proses build, dengan font Plus Jakarta Sans berlisensi OFL |
-| unittest, TestClient | Menguji endpoint dan menangani simulasi kegagalan layanan |
+| Python, FastAPI, Uvicorn | Menjalankan backend dan menyediakan endpoint untuk merangkum rapat |
+| Pydantic | Mengecek input, membuat JSON Schema, dan memvalidasi response Gemini |
+| Google Gen AI SDK, Gemini | Mengirim catatan dan system prompt ke Gemini untuk membuat ringkasan |
+| python-dotenv | Membaca API key dan nama model dari `.env` di backend |
+| HTML, CSS, JavaScript | Membuat tampilan web tanpa perlu proses build |
+| unittest, TestClient | Menguji endpoint dan menyimulasikan error dari Gemini |
+
+Frontend memakai font Plus Jakarta Sans dengan [lisensi OFL](static/fonts/LICENSE.txt).
 
 ## Application Flow
 
@@ -64,23 +87,30 @@ Gemini → JSON → validasi Minutes
 Ringkasan, keputusan, tugas, dan pertanyaan terbuka
 ```
 
-### Cara kerja algoritma
+### Apa yang terjadi setelah kamu klik Buat ringkasan?
 
-1. FastAPI menerima objek JSON. Pydantic memangkas spasi di tepi teks, memeriksa panjang catatan, dan membatasi versi prompt pada A, B, atau C.
-2. Fungsi `generate_minutes()` memilih instruksi dari `PROMPTS` di [prompts.py](prompts.py). Isi catatan dikirim melalui `contents` dan instruksi sistem melalui `system_instruction`.
-3. [main.py](main.py) mengirim skema `Minutes` ke Gemini. Model menafsirkan makna catatan. Misalnya, prompt C mengarahkan model meninjau koreksi terakhir sebelum memasukkan sebuah pekerjaan ke daftar tugas.
-4. `Minutes.model_validate_json()` memeriksa struktur hasil. Jika berkas JSON tidak lengkap, API mengembalikan kesalahan. Nilai yang sah secara struktur masih bisa keliru secara makna, misalnya perubahan “sebelum Jumat” menjadi “Jumat”.
-5. Antarmuka mengelompokkan data berdasarkan fungsi. Nama atau tenggat yang belum disebutkan ditampilkan sebagai “Belum ditunjuk” atau “Tanpa tenggat”.
+1. Frontend mengirim catatan dan versi prompt ke `POST /analyze`. Pydantic menghapus spasi di awal dan akhir teks, lalu mengecek panjang catatan dan pilihan prompt.
+2. Fungsi `generate_minutes()` di [main.py](main.py) mengambil prompt A, B, atau C dari [prompts.py](prompts.py). Catatan rapat masuk ke `contents`, sedangkan system prompt masuk ke `system_instruction`.
+3. Backend juga mengirim JSON Schema dari `Minutes` supaya Gemini tahu format output yang diminta. Prompt C, misalnya, meminta Gemini mengikuti koreksi terakhir kalau ada perubahan tugas di tengah rapat.
+4. Setelah Gemini menjawab, `Minutes.model_validate_json()` mengecek apakah semua field sudah lengkap dan tipe datanya sesuai. Kalau ada field yang hilang, API mengirim pesan error.
+5. Frontend menampilkan hasilnya per bagian. Kalau nama penanggung jawab atau deadline belum ada, kamu akan melihat label “Belum ditunjuk” atau “Tanpa tenggat”.
 
 ## API Endpoint
 
-| Metode | Alamat lokal | Fungsi |
+| Method | Endpoint | Fungsi |
 | --- | --- | --- |
-| GET | [/](http://127.0.0.1:8000/) | Halaman aplikasi |
-| GET | [/docs](http://127.0.0.1:8000/docs) | Swagger UI untuk mencoba request |
-| POST | `/analyze` | Menganalisis catatan rapat dan mengembalikan JSON |
+| GET | [/](http://127.0.0.1:8000/) | Buka halaman utama Notula |
+| GET | [/docs](http://127.0.0.1:8000/docs) | Coba API langsung lewat Swagger UI |
+| POST | `/analyze` | Kirim catatan rapat dan dapatkan ringkasan dalam format JSON |
 
-Kirim `Content-Type: application/json`. Field `text` wajib berisi 1–8.000 karakter setelah spasi luar dipangkas. Field `prompt_version` opsional, menggunakan `"C"` jika tidak diberikan. Untuk mencoba melalui Swagger, buka **POST /analyze**, pilih **Try it out**, masukkan contoh berikut dan tekan **Execute**.
+Untuk mencoba endpoint ini, buka [Swagger UI](http://127.0.0.1:8000/docs), klik **POST /analyze** lalu **Try it out**. Tempel contoh request di bawah dan klik **Execute**.
+
+Kalau kamu mengirim request dari aplikasi lain, gunakan header `Content-Type: application/json`. Berikut field yang bisa kamu kirim di request body.
+
+| Field | Wajib? | Isi |
+| --- | --- | --- |
+| `text` | Ya | Catatan rapat sepanjang 1–8.000 karakter setelah spasi di awal dan akhir dihapus |
+| `prompt_version` | Tidak | Pilih `"A"`, `"B"`, atau `"C"`. Kalau field ini tidak dikirim, aplikasi memakai `"C"`. |
 
 ### Example Request
 
@@ -93,7 +123,7 @@ Kirim `Content-Type: application/json`. Field `text` wajib berisi 1–8.000 kara
 
 ### Example Response
 
-Respons aktual dari uji prompt C setelah perbaikan.
+Ini response yang dikembalikan aplikasi saat mencoba request di atas dengan prompt C versi terbaru.
 
 ```json
 {
@@ -122,28 +152,30 @@ Respons aktual dari uji prompt C setelah perbaikan.
 
 ## Structured Output
 
-| Field | Tipe | Alasan pemilihan |
+| Field | Tipe data | Kenapa dipakai? |
 | --- | --- | --- |
-| `ringkasan` | string | Memberi konteks rapat kepada anggota yang tidak hadir. |
-| `keputusan` | string[] | Memisahkan kesepakatan final dari hal yang masih dibahas. |
-| `tugas` | Task[] | Menghubungkan setiap pekerjaan dengan penanggung jawab dan tenggatnya. |
-| `pertanyaan_terbuka` | string[] | Menyediakan agenda tindak lanjut, termasuk usulan yang belum disetujui. |
+| `ringkasan` | string | Supaya anggota tim yang tidak ikut rapat bisa cepat tahu topik utamanya. |
+| `keputusan` | string[] | Supaya jelas mana yang sudah disepakati dan mana yang masih berupa usulan. |
+| `tugas` | Task[] | Supaya tiap tugas punya tempat untuk mencatat penanggung jawab dan deadline. |
+| `pertanyaan_terbuka` | string[] | Supaya tim tahu apa saja yang masih perlu dibahas di rapat berikutnya. |
 
-Setiap objek `Task` wajib memiliki `pekerjaan` berupa teks, serta `penanggung_jawab` dan `tenggat` berupa teks atau `null`. Daftar kosong ditulis `[]`. Contohnya, tugas Bimo tetap muncul walaupun tenggatnya belum ada.
+Setiap `Task` punya tiga field. Isi `pekerjaan` harus berupa teks. Kalau catatan tidak menyebutkan `penanggung_jawab` atau `tenggat`, nilainya `null`. Di contoh tadi, Bimo tetap punya tugas memperbarui formulir meski belum ada deadline. Kalau tidak ada tugas sama sekali, nilai `tugas` adalah `[]`.
 
-### Penanganan kesalahan
+### Error handling
 
-| HTTP | Arti dan tindakan |
+| HTTP | Apa yang bisa kamu coba? |
 | --- | --- |
-| 422 | Periksa panjang catatan, nama field, format JSON, dan versi prompt. |
-| 429 | Periksa kuota Gemini dan coba kembali setelah jeda. |
-| 502 | Periksa koneksi, coba ulang, atau ringkas input jika respons model tidak lengkap. |
-| 503 | Periksa kunci API dan akses model di `.env`, lalu mulai ulang server. |
-| 504 | Waktu tunggu Gemini habis. Coba lagi dengan catatan lebih pendek. |
+| 422 | Cek panjang catatan, nama field, format JSON, dan versi prompt. |
+| 429 | Cek kuota Gemini. Tunggu sebentar sebelum mengirim request lagi. |
+| 502 | Cek koneksi dan coba lagi. Kalau response Gemini belum lengkap, coba pakai catatan yang lebih pendek. |
+| 503 | Cek API key dan nama model di `.env`. Pastikan kamu punya akses ke modelnya, lalu restart server. |
+| 504 | Request ke Gemini mengalami timeout. Coba lagi dengan catatan yang lebih pendek. |
 
 ## Prompt Experiment
 
-Eksperimen menggunakan `gemini-3.1-flash-lite` lewat endpoint yang sama. Skema JSON, teks pengguna, dan batas keluaran 4.096 token sama untuk semua versi. Instruksi sistem berubah di setiap percobaan. Angka dan kata di bawah berasal dari respons aplikasi saat pengujian. Generasi berikutnya bisa berbeda.
+Kalau catatannya sama, apa yang berubah saat instruksi untuk Gemini dibuat lebih detail?
+
+Ketiga versi memakai endpoint `POST /analyze`, model `gemini-3.1-flash-lite`, JSON Schema yang sama, dan batas output 4.096 token. Yang berubah hanya system prompt. Semua output di bawah diambil langsung dari hasil testing. Kalau kamu menjalankan ulang eksperimennya, jawaban Gemini bisa sedikit berbeda.
 
 ### Input yang digunakan
 
@@ -151,7 +183,7 @@ Eksperimen menggunakan `gemini-3.1-flash-lite` lewat endpoint yang sama. Skema J
 
 ### Prompt A
 
-Instruksi singkat.
+Versi A hanya meminta Gemini merangkum rapat.
 
 ```text
 Rangkum catatan rapat ini dalam bahasa Indonesia.
@@ -187,7 +219,7 @@ Rangkum catatan rapat ini dalam bahasa Indonesia.
 
 ### Prompt B
 
-Peran, tugas, dan konteks pembaca.
+Versi B memberi Gemini peran sebagai notulis dan menjelaskan siapa yang akan membaca ringkasannya.
 
 ```text
 Kamu adalah notulis tim proyek. Rangkum rapat, catat keputusan dan tugas, lalu identifikasi pertanyaan terbuka. Hasil ini akan dibaca anggota tim yang tidak hadir. Gunakan bahasa Indonesia.
@@ -223,7 +255,7 @@ Kamu adalah notulis tim proyek. Rangkum rapat, catat keputusan dan tugas, lalu i
 
 ### Prompt C
 
-Peran, tugas, konteks, batasan, dan format keluaran setelah perbaikan.
+Versi C menambahkan aturan untuk menangani koreksi, tugas yang dibatalkan, dan detail yang belum ada. Ini versi terakhir setelah perbaikan.
 
 ```text
 Kamu adalah notulis tim proyek yang teliti.
@@ -274,27 +306,29 @@ Jika tidak ada informasi rapat, nyatakan itu di ringkasan dan kosongkan semua da
 
 ## Prompt Evaluation
 
-**Prompt C menjadi pilihan utama untuk dua catatan ini.** Pada rapat Pustaka, C mempertahankan tulisan “15 Oktober” dan membiarkan tenggat Bimo kosong. Pada rapat pameran, C mempertahankan batas “sebelum Jumat”. Perbedaan satu kata itu dapat mengubah jadwal kerja.
+**Dari dua contoh rapat ini, saya lebih suka prompt C.** Alasannya paling kelihatan di bagian deadline. Untuk poster Naya, C menulis “15 Oktober” persis seperti di catatan. Untuk rapat pameran, C juga mempertahankan kata “sebelum” di “sebelum Jumat”.
 
-| Kriteria pada rapat Pustaka | A | B | C setelah perbaikan |
+| Hasil rapat Pustaka | A | B | C setelah perbaikan |
 | --- | --- | --- | --- |
 | Fokus ringkasan | Topik dan tanggal rapat | Kuota dan usulan sesi kedua | Keputusan, kuota, dan persiapan |
-| Tenggat poster Naya | 15 Oktober 2026 | 15 Oktober 2026 | 15 Oktober |
-| Tenggat formulir Bimo | `null` | `null` | `null` |
+| Deadline poster Naya | 15 Oktober 2026 | 15 Oktober 2026 | 15 Oktober |
+| Deadline formulir Bimo | `null` | `null` | `null` |
 | Sesi kedua dan moderator | Keduanya tercatat | Keduanya tercatat | Keduanya tercatat |
-| Keputusan pendaftaran dan kuota | Dua butir | Dua butir | Satu butir gabungan |
+| Keputusan soal pendaftaran dan kuota | Dua poin | Dua poin | Satu poin gabungan |
 
-Semua versi memenuhi skema karena API meminta keluaran terstruktur di setiap percobaan. A dan B menyimpulkan tahun tenggat dari tanggal rapat. Itu masuk akal, tetapi C lebih mudah dicocokkan dengan catatan asli. B lebih eksplisit menyebut pengusul sesi kedua dalam ringkasan. Dua contoh ini belum cukup untuk menyimpulkan satu prompt selalu paling baik.
+A dan B menambahkan tahun 2026 berdasarkan tanggal rapat. Masuk akal, tapi hasil C lebih gampang dicocokkan dengan teks asli. Di sisi lain, hanya ringkasan B yang langsung menyebut Raka sebagai pengusul sesi kedua.
+
+Ketiganya menghasilkan JSON yang valid karena formatnya sudah diatur lewat API. Perbedaannya justru ada di detail yang dipilih Gemini. Hasil ini baru mencakup dua contoh rapat, jadi prompt terbaik untuk jenis catatan lain bisa berbeda.
 
 ## Failure Case
 
-### Tenggat berubah makna
+### “Sebelum Jumat” berubah jadi “Jumat”
 
-**Input yang sama sebelum dan sesudah perubahan**
+Catatan rapat pameran ini dipakai dua kali untuk membandingkan hasil sebelum dan sesudah prompt diperbaiki.
 
 > Catatan rapat pameran. Rencana awal: Tio mengirim undangan pada Senin. Koreksi akhir: tugas Tio dibatalkan. Undangan sudah dikirim panitia tadi pagi. Tim sepakat tetap memakai aula. Papan petunjuk perlu dipasang sebelum Jumat, belum ada yang ditunjuk. Belum diputuskan apakah perlu menyewa proyektor.
 
-**Actual Output sebelum perbaikan, prompt A**
+**Actual Output sebelum perbaikan dengan prompt A**
 
 ```json
 {
@@ -316,11 +350,13 @@ Semua versi memenuhi skema karena API meminta keluaran terstruktur di setiap per
 }
 ```
 
-**Masalah.** Catatan meminta papan dipasang sebelum Jumat. Jika kolom tugas hanya mencantumkan Jumat, orang yang membaca daftar tugas bisa menganggap pemasangan pada hari Jumat masih tepat waktu. Respons tersebut lolos pemeriksaan tipe data karena keduanya berupa teks.
+Papan petunjuk seharusnya sudah terpasang **sebelum Jumat**. Di hasil A, deadline-nya cuma tertulis **Jumat**. Kalau tim mengikuti ringkasan ini, mereka bisa saja baru memasang papan pada hari Jumat dan akhirnya terlambat.
 
-**Perubahan.** Instruksi C meminta model mempertahankan ungkapan waktu asli, mengutamakan koreksi terakhir, mengabaikan tugas yang sudah selesai, dan memakai `null` jika penanggung jawab tidak ada. Catatan pameran dikirim kembali tanpa perubahan.
+Kenapa tidak muncul error? Bagi Pydantic, “Jumat” dan “sebelum Jumat” sama-sama valid karena keduanya berupa teks. Maknanya berbeda, tapi tipe datanya sama.
 
-**Actual Output setelah perbaikan, prompt C**
+Di prompt C, Gemini diminta menyalin keterangan waktu persis seperti di catatan, mengikuti koreksi terakhir, dan melewati tugas yang sudah selesai. Kalau belum ada yang ditunjuk, field `penanggung_jawab` harus diisi `null`.
+
+**Actual Output setelah perbaikan dengan prompt C**
 
 ```json
 {
@@ -341,11 +377,11 @@ Semua versi memenuhi skema karena API meminta keluaran terstruktur di setiap per
 }
 ```
 
-Tenggat kembali menjadi “sebelum Jumat”. Hanya pemasangan papan yang tercatat sebagai tugas aktif. Tio tidak diberi tugas yang sudah dibatalkan dan nama pemasang tetap kosong.
+Sekarang deadline-nya sudah sesuai. Satu-satunya tugas yang tersisa adalah memasang papan petunjuk. Tugas Tio sudah dibatalkan, dan Gemini juga tidak menebak siapa yang akan memasang papan.
 
-### Perbaikan lanjutan pada prompt C
+### Usulan sesi kedua sempat terlewat
 
-Pada uji pertama rapat Pustaka, C hanya mencatat pertanyaan moderator. Berikut nilai asli field yang bermasalah.
+Waktu prompt C pertama kali dites dengan catatan tim Pustaka, Gemini hanya mencatat pertanyaan soal moderator.
 
 ```json
 {
@@ -355,7 +391,9 @@ Pada uji pertama rapat Pustaka, C hanya mencatat pertanyaan moderator. Berikut n
 }
 ```
 
-Catatan menyampaikan usulan sesi kedua sebagai kalimat berita. Instruksi C kemudian diperjelas agar setiap usulan yang menunggu persetujuan ditulis sebagai pertanyaan meskipun tidak ada tanda tanya. Setelah input yang sama diuji ulang, hasilnya menjadi berikut.
+Padahal, usulan Raka soal sesi kedua juga belum disetujui. Usulan itu ditulis sebagai pernyataan di catatan asli. Prompt C lalu diperjelas supaya Gemini ikut mencatat usulan yang masih menunggu persetujuan, meskipun kalimatnya tidak memakai tanda tanya.
+
+Setelah dites lagi dengan input yang sama, kedua topik muncul di `pertanyaan_terbuka`.
 
 ```json
 {
@@ -366,54 +404,69 @@ Catatan menyampaikan usulan sesi kedua sebagai kalimat berita. Instruksi C kemud
 }
 ```
 
-Kedua topik kini muncul. Uji ulang pada catatan pameran juga tetap mempertahankan tenggat yang benar.
+Catatan rapat pameran juga dites ulang untuk memastikan deadline-nya tetap “sebelum Jumat”.
 
-## Pengujian ulang
+## Testing
 
-Untuk melakukan pengujian otomatis tanpa memakai kuota Gemini, jalankan perintah ini.
+### Jalankan unit test tanpa kuota Gemini
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest -v
 ```
 
-Delapan tes di [test_main.py](test_main.py) mencakup prompt bawaan, pemilihan A/B/C, validasi input, kunci yang belum diisi, respons rusak, error penyedia, gangguan koneksi, serta berkas statis dan dokumentasi. Tes ini menggunakan respons tiruan agar bisa dijalankan tanpa internet.
+Ada delapan tes di [test_main.py](test_main.py). Semuanya pakai mock response, jadi kamu bisa menjalankannya tanpa internet.
 
-Untuk melakukan eksperimen dengan Gemini asli, jalankan perintah berikut.
+Tes ini mengecek pilihan prompt A/B/C, prompt default, validasi input, file frontend, dan dokumentasi API. Ada juga simulasi saat API key kosong, response tidak lengkap, Gemini mengirim error, atau koneksi bermasalah.
+
+### Ulangi eksperimen dengan Gemini
 
 ```powershell
 .\.venv\Scripts\python.exe eksperimen.py
 ```
 
-[eksperimen.py](eksperimen.py) memanggil `POST /analyze` lewat FastAPI TestClient. Server terpisah tidak diperlukan. Skrip mengirim **lima permintaan** dengan data fiktif, tiga versi untuk rapat Pustaka dan dua versi untuk rapat pameran. Hasil terbaru ditulis ke `hasil_uji.json` yang diabaikan Git. Salin hasil lama terlebih dahulu jika ingin menyimpan beberapa putaran. Skrip ini memakai prompt C terbaru.
+Script [eksperimen.py](eksperimen.py) memanggil `POST /analyze` lewat FastAPI TestClient, jadi kamu tidak perlu menjalankan Uvicorn secara terpisah. Script ini mengirim **lima request** ke Gemini dengan catatan fiktif.
+
+- Rapat tim Pustaka memakai prompt A, B, dan C.
+- Rapat pameran memakai prompt A dan C.
+
+Prompt C yang dipakai adalah versi terbaru. Hasilnya masuk ke `hasil_uji.json`. File ini sudah masuk `.gitignore`. Kalau mau membandingkan hasil antarpercobaan, salin dulu file ini sebelum menjalankan script lagi.
 
 ## Personal Reflection
 
 ### 1. Bagian apa yang paling sulit?
 
-Bagian yang paling sulit bagi saya adalah implementasi algoritma. Tantangannya ada pada cara mengubah catatan bebas menjadi data yang bisa dipakai. Contohnya, dua teks tenggat yang sama-sama valid bisa memiliki arti berbeda. Alur aplikasi perlu menggabungkan arahan yang jelas untuk Gemini, validasi struktur, dan pemeriksaan isi.
+Buat saya, bagian paling sulit itu menerapkan algoritma ke dalam kode. Contohnya, di awal rapat Tio diminta mengirim undangan, tapi di akhir rapat tugasnya dibatalkan. Saya perlu memikirkan cara supaya aplikasi mengikuti keputusan terakhir dan tidak lagi mencantumkan tugas itu.
 
 ### 2. Bagian kode mana yang paling banyak dibantu AI?
 
-Bantuan terbesar ada pada fungsi `generate_minutes()`, terutama penyusunan konfigurasi Gemini, penggunaan skema Pydantic, dan pemetaan error layanan menjadi respons HTTP. AI juga membantu menyusun antarmuka serta tes.
+Saya paling banyak dibantu AI saat membuat fungsi `generate_minutes()`. Bagian ini mengatur cara mengirim request ke Gemini, menentukan format output, dan menampilkan pesan kalau terjadi error.
 
-### 3. Bagaimana bagian tersebut bekerja?
+### 3. Bagaimana cara kerja fungsi itu?
 
-Fungsi itu memilih prompt sesuai versi yang dikirim, membaca kunci di server, lalu meminta Gemini mengisi struktur notula. Hasilnya diperiksa sekali lagi oleh Pydantic. Jika respons kehilangan salah satu field, aplikasi memberi pesan kesalahan agar pengguna tidak menerima notula yang tidak lengkap.
+Misalnya saya pilih prompt C. Fungsi ini mengirim catatan rapat dan instruksi dari prompt C ke Gemini. Begitu response masuk, Pydantic mengecek apakah semua field sudah lengkap dan formatnya sesuai. Kalau sudah, hasilnya bisa ditampilkan di halaman aplikasi.
 
-### 4. Apa kekurangan terbesar untuk pengguna sungguhan?
+### 4. Apa kekurangan terbesar kalau aplikasi ini dipakai sehari-hari?
 
-Model masih bisa melewatkan usulan atau mengubah makna waktu tanpa menimbulkan error. Pembaca perlu membandingkan hasil dengan catatan asli sebelum membagikan tugas.
+Kadang hasilnya kelihatan rapi, tapi ada detail penting yang berubah. Contohnya waktu Gemini menulis “Jumat” padahal di catatan aslinya tertulis “sebelum Jumat”. Satu kata yang hilang saja bisa bikin orang salah paham soal deadline.
 
-### 5. Apa yang berubah jika penyedia model diganti?
+### 5. Apa yang perlu diubah kalau ganti provider?
 
-Bagian yang berubah adalah SDK di `requirements.txt`, konfigurasi kunci dan nama model, serta isi `generate_minutes()` yang mengirim instruksi, membaca respons, dan menangani error. Struktur request dan respons FastAPI bisa dipertahankan jika penyedia baru mengembalikan data yang sesuai dengan `Minutes`.
+Kalau saya pindah dari Gemini ke OpenAI, saya perlu mengganti library, API key, dan nama model. Cara mengirim request dan membaca response di `generate_minutes()` juga perlu disesuaikan. Selama format output akhirnya sama, frontend masih bisa dipakai.
 
-### 6. Apa perbaikan terpenting selanjutnya?
+### 6. Apa yang paling ingin saya perbaiki?
 
-Prioritas berikutnya adalah menampilkan kutipan sumber untuk setiap tugas dan tenggat. Aplikasi dapat mencari kutipan itu di catatan asli dan menandai bagian yang perlu ditinjau. Dengan begitu, perubahan seperti “sebelum Jumat” menjadi “Jumat” lebih mudah diketahui.
+Saya ingin menampilkan potongan catatan asli di bawah setiap tugas. Jadi, kalau ada yang ragu siapa yang harus mengerjakan tugas itu atau kapan deadline-nya, mereka bisa langsung cek tanpa membaca ulang seluruh catatan rapat.
 
 ## AI Usage
 
-- **Alat yang digunakan.** OpenAI Codex untuk membantu pengembangan dan Google Gemini untuk menghasilkan notula.
-- **Bentuk bantuan.** Codex membantu membuat kode, memilih contoh rapat, menjalankan pengujian, membandingkan keluaran, memperbaiki prompt, dan menyusun dokumentasi. Gemini memberikan respons yang dicatat pada bagian eksperimen.
-- **Peran pribadi.** Saya memilih Gemini sebagai penyedia dan menyiapkan kunci di `.env` lokal. Bagian yang saya identifikasi paling sulit adalah implementasi algoritma. Perbaikan prompt tentang usulan yang belum disetujui dilakukan dengan bantuan Codex setelah membandingkan hasil awal dengan catatan rapat.
+### Tools apa saja yang dipakai?
+
+Saya pakai OpenAI Codex untuk membantu pengembangan aplikasi dan Google Gemini untuk merangkum catatan rapat.
+
+### AI membantu di bagian mana?
+
+Codex membantu menulis kode backend dan frontend, menyiapkan contoh catatan, menjalankan tes, membandingkan output, dan menyusun README. Semua contoh output di bagian eksperimen berasal dari Gemini.
+
+### Apa yang saya tentukan sendiri dan apa yang diperbaiki setelah testing?
+
+Saya memilih Gemini sebagai provider dan menyiapkan API key di file `.env` lokal. Setelah hasil awal dibandingkan dengan catatan asli, terlihat bahwa prompt C melewatkan usulan sesi kedua. Dengan bantuan Codex, prompt C diperbaiki agar usulan yang belum disetujui ikut muncul di daftar pertanyaan terbuka.
